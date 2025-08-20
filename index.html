@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Radio – Neo Player</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --bg: #e8ecf3;           /* fondo base */
+    --card: #eef2f9;         /* fondo tarjeta */
+    --text: #2d3553;         /* texto */
+    --soft-shadow: #ffffff;  /* luz */
+    --hard-shadow: #cfd6e4;  /* sombra */
+    --accent: #4f6cff;       /* acento */
+    --accent-2:#33c28a;      /* verde para LIVE */
+  }
+
+  /* Reset breve */
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;
+    font-family:"Poppins", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    color:var(--text);
+    background: radial-gradient(1200px 1200px at 10% -10%, #f7faff 10%, var(--bg) 60%), var(--bg);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:22px;
+  }
+
+  .wrap{
+    width:min(920px, 100%);
+  }
+
+  /* Tarjeta neumórfica */
+  .card{
+    background:var(--card);
+    border-radius:26px;
+    padding:28px;
+    box-shadow:
+      -12px -12px 26px var(--soft-shadow),
+      12px 12px 26px var(--hard-shadow);
+  }
+
+  .top{
+    display:flex;
+    align-items:center;
+    gap:18px; /* Aumentado para dar espacio a la carátula */
+    margin-bottom:18px;
+    flex-wrap:wrap;
+  }
+  
+  /* Estilos para la carátula */
+  #album-art {
+    width: 80px;
+    height: 80px;
+    border-radius: 18px;
+    object-fit: cover;
+    background-color: var(--bg);
+    box-shadow: 
+        -6px -6px 12px var(--soft-shadow),
+        6px 6px 12px var(--hard-shadow);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .live{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:8px 12px;
+    border-radius:999px;
+    background:linear-gradient(180deg,#f9ffff,#e9f2ff);
+    box-shadow: inset -6px -6px 12px #ffffff, inset 6px 6px 12px #cfd6e4;
+    font-size:.85rem; font-weight:600;
+  }
+  .live-dot{
+    width:10px; height:10px; border-radius:50%;
+    background:var(--accent-2);
+    box-shadow:0 0 0 6px rgba(51,194,138,.15);
+    animation:pulse 1.6s infinite;
+  }
+  @keyframes pulse{
+    0%{box-shadow:0 0 0 0 rgba(51,194,138,.35)}
+    70%{box-shadow:0 0 0 10px rgba(51,194,138,0)}
+    100%{box-shadow:0 0 0 0 rgba(51,194,138,0)}
+  }
+
+  .title{
+    font-weight:700; font-size:1.35rem; letter-spacing:.2px;
+    display:flex; align-items:center; gap:10px;
+  }
+
+  .subtitle{
+    font-size:.9rem; opacity:.8; margin-top:-2px;
+  }
+
+  /* Contenedor del reproductor embebido */
+  .player-shell{
+    margin-top:18px;
+    border-radius:22px;
+    padding:18px;
+    background:var(--card);
+    box-shadow:
+      inset -10px -10px 18px var(--soft-shadow),
+      inset 10px 10px 18px var(--hard-shadow);
+  }
+
+  /* Forzamos que el iframe del player ocupe todo el ancho */
+  .player-shell .cc_player{
+    width:100% !important;
+  }
+  .player-shell iframe{
+    width:100% !important;
+    max-width:100% !important;
+    border:0;
+    border-radius:14px;
+    overflow:hidden;
+  }
+
+  /* Now playing */
+  .now-playing{
+    margin-top:22px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    flex-wrap:wrap;
+    padding:16px 18px;
+    border-radius:18px;
+    background:var(--card);
+    box-shadow:
+      -8px -8px 16px var(--soft-shadow),
+      8px 8px 16px var(--hard-shadow);
+  }
+  .eq{
+    display:inline-flex; gap:4px; height:18px; align-items:flex-end;
+  }
+  .bar{
+    width:3px; border-radius:2px; background:var(--accent);
+    animation: bounce 1s infinite ease-in-out;
+  }
+  .bar:nth-child(2){animation-delay:.1s}
+  .bar:nth-child(3){animation-delay:.2s}
+  .bar:nth-child(4){animation-delay:.3s}
+  .bar:nth-child(5){animation-delay:.4s}
+  @keyframes bounce{
+    0%,100%{height:6px}
+    50%{height:18px}
+  }
+  
+  /* Estilos para la canción y el efecto marquee */
+  .song {
+    flex: 1;
+    min-width: 0;
+    font-weight: 600;
+    letter-spacing: .2px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .song > span:first-child {
+    flex-shrink: 0;
+  }
+  .marquee-container {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .marquee-content {
+    display: inline-block;
+  }
+  .marquee-content.is-scrolling {
+    padding-left: 100%;
+    animation: marquee 15s linear infinite;
+  }
+  @keyframes marquee {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
+  }
+
+  /* --- ACTUALIZADO: El hint ahora ocupa toda una línea --- */
+  .hint{
+    font-size:.85rem;
+    opacity:.7;
+    flex-basis: 100%;
+    margin-top: 8px;
+    text-align: center;
+  }
+
+  /* Botones neumórficos opcionales */
+  .actions{
+    margin-top:16px; display:flex; gap:12px; flex-wrap:wrap;
+  }
+  .btn{
+    appearance:none; border:0; cursor:pointer;
+    padding:12px 16px; border-radius:14px;
+    background:var(--card); color:var(--text); font-weight:600;
+    box-shadow:
+      -8px -8px 16px var(--soft-shadow),
+      8px 8px 16px var(--hard-shadow);
+    transition: transform .08s ease, box-shadow .2s ease;
+  }
+  .btn:active{
+    transform: translateY(1px);
+    box-shadow:
+      inset -8px -8px 16px var(--soft-shadow),
+      inset 8px 8px 16px var(--hard-shadow);
+  }
+  
+  /* Estilos para el Modal de Canciones Recientes */
+  .modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(45, 53, 83, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+  }
+  .modal-overlay.visible {
+    opacity: 1;
+    visibility: visible;
+  }
+  .modal-content {
+    position: relative;
+    padding: 32px;
+    width: min(500px, 90%);
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+  .modal-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 16px;
+  }
+  .close-btn {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: none;
+    border: none;
+    font-size: 2rem;
+    cursor: pointer;
+    color: var(--text);
+    opacity: 0.7;
+    transition: opacity 0.2s;
+  }
+  .close-btn:hover {
+    opacity: 1;
+  }
+  .cc_recenttracks_list {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+  }
+
+  /* Responsivo */
+  @media (max-width:520px){
+    .title{font-size:1.1rem}
+    .wrap{padding:0}
+    #album-art { width: 60px; height: 60px; border-radius: 12px;}
+    .top { gap: 12px; }
+  }
+</style>
+</head>
+<body>
+
+  <main class="wrap">
+    <section class="card" aria-label="Reproductor de radio">
+      <div class="top">
+        <!-- Carátula con placeholder actualizado -->
+        <img id="album-art" src="https://placehold.co/300x300/eef2f9/2d3553?text=KDD" alt="Carátula del álbum">
+        
+        <div>
+          <span class="live"><span class="live-dot"></span> LIVE</span>
+          <div class="title">Tu Radio Online</div>
+          <div class="subtitle">Emitiendo 24/7 – Calidad HD</div>
+        </div>
+      </div>
+
+      <!-- Contenedor visual del reproductor -->
+      <div class="player-shell">
+        <!-- Reproductor Listen2MyRadio -->
+        <div class="cc_player" data-username="xpnnzdxr" data-size="sm" data-style="light">Cargando ...</div>
+      </div>
+
+      <!-- Now Playing con estructura para marquee -->
+      <div class="now-playing" aria-live="polite">
+        <div class="eq" aria-hidden="true">
+          <span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span><span class="bar"></span>
+        </div>
+        <div class="song">
+          <span>Now Playing:</span>
+          <div class="marquee-container">
+            <span class="cc_streaminfo marquee-content" data-type="song" data-username="xpnnzdxr">Cargando ...</span>
+          </div>
+        </div>
+        <div class="hint">Si no ves el reproductor, desactiva bloqueadores o recarga la página.</div>
+      </div>
+
+      <!-- Acciones opcionales -->
+      <div class="actions">
+        <button class="btn" onclick="window.open(window.location.href,'_self')">Recargar</button>
+        <button class="btn" onclick="window.open('https://us5new.listen2myradio.com:2199/tunein/xpnnzdxr.pls')">
+          Abrir en app (PLS)
+        </button>
+        <!-- Nuevo botón para mostrar canciones recientes -->
+        <button id="show-recent-btn" class="btn">Canciones Emitidas</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal para canciones recientes -->
+  <div id="recent-tracks-modal" class="modal-overlay">
+    <div class="modal-content card">
+      <button id="close-modal-btn" class="close-btn" aria-label="Cerrar">&times;</button>
+      <h2 class="modal-title">Canciones Emitidas Recientemente</h2>
+      <!-- Contenido de las canciones recientes -->
+      <div class="cc_recenttracks_list" data-username="xpnnzdxr">Cargando ...</div>
+    </div>
+  </div>
+
+  <!-- Scripts de Listen2MyRadio -->
+  <script src="https://us5new.listen2myradio.com:2199/system/player.js"></script>
+  <script src="https://us5new.listen2myradio.com:2199/system/streaminfo.js"></script>
+  <script language="javascript" type="text/javascript" src="https://us5new.listen2myradio.com:2199/system/recenttracks.js"></script>
+
+  <!-- Script para manejar el modal -->
+  <script>
+    const showModalBtn = document.getElementById('show-recent-btn');
+    const closeModalBtn = document.getElementById('close-modal-btn');
+    const modal = document.getElementById('recent-tracks-modal');
+
+    showModalBtn.addEventListener('click', () => modal.classList.add('visible'));
+    const closeModal = () => modal.classList.remove('visible');
+    closeModalBtn.addEventListener('click', closeModal);
+    modal.addEventListener('click', (event) => {
+      if (event.target === modal) closeModal();
+    });
+  </script>
+
+  <!-- SCRIPT PARA CARÁTULAS, MARQUEE Y LIMPIEZA -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const albumArtEl = document.getElementById('album-art');
+        const songInfoEl = document.querySelector('.cc_streaminfo');
+        const recentTracksEl = document.querySelector('.cc_recenttracks_list');
+        // Placeholder actualizado a "KDD"
+        const placeholderArt = "https://placehold.co/300x300/eef2f9/2d3553?text=KDD";
+        let currentSong = "";
+
+        // --- Función para buscar la carátula ---
+        async function fetchAlbumArt(songTitle) {
+            if (!songTitle || songTitle.toLowerCase().includes('cargando')) {
+                albumArtEl.src = placeholderArt;
+                return;
+            }
+            
+            const searchTerm = songTitle.split('-').join(' ').trim();
+            const apiUrl = `https://itunes.apple.com/search?term=${encodeURIComponent(searchTerm)}&entity=song&limit=1`;
+
+            try {
+                const response = await fetch(apiUrl);
+                const data = await response.json();
+                if (data.resultCount > 0 && data.results[0].artworkUrl100) {
+                    const highResArt = data.results[0].artworkUrl100.replace('100x100', '600x600');
+                    albumArtEl.src = highResArt;
+                } else {
+                    albumArtEl.src = placeholderArt;
+                }
+            } catch (error) {
+                console.error("Error al buscar la carátula:", error);
+                albumArtEl.src = placeholderArt;
+            }
+        }
+        
+        // --- Función para ocultar texto de "comprar" ---
+        function hidePurchaseElements(container) {
+            if (!container) return;
+            const walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT);
+            const nodesToHide = new Set();
+            while (walker.nextNode()) {
+                const node = walker.currentNode;
+                if (node.nodeValue.trim().toLowerCase().includes('comprar')) {
+                    if (node.parentElement && node.parentElement !== container) {
+                        nodesToHide.add(node.parentElement);
+                    }
+                }
+            }
+            nodesToHide.forEach(el => el.style.setProperty('display', 'none', 'important'));
+        }
+
+        // --- Observador para la canción actual (con lógica de marquee) ---
+        if (songInfoEl) {
+            const songObserver = new MutationObserver(() => {
+                const newSong = songInfoEl.textContent.trim();
+                if (newSong && newSong !== currentSong) {
+                    currentSong = newSong;
+                    fetchAlbumArt(currentSong);
+
+                    // Lógica para activar/desactivar el marquee
+                    const container = songInfoEl.parentElement;
+                    setTimeout(() => {
+                        if (songInfoEl.scrollWidth > container.clientWidth) {
+                            songInfoEl.classList.add('is-scrolling');
+                        } else {
+                            songInfoEl.classList.remove('is-scrolling');
+                        }
+                    }, 100); // Pequeño retardo para asegurar que el DOM se ha renderizado
+                }
+            });
+            songObserver.observe(songInfoEl, { childList: true, characterData: true, subtree: true });
+        }
+
+        // --- Observador para la lista de canciones recientes ---
+        if (recentTracksEl) {
+            const recentTracksObserver = new MutationObserver(() => {
+                hidePurchaseElements(recentTracksEl);
+            });
+            recentTracksObserver.observe(recentTracksEl, { childList: true, subtree: true });
+        }
+    });
+  </script>
+
+</body>
+</html>
